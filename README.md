@@ -1,11 +1,10 @@
-# AgenticBI
-An event-driven, containerized AI Data Analyst built with Python, Docker, and AWS. Automatically extracts anomaly insights from S3 streams via Bedrock.
-
-markdown# 🛡️ AgenticBI
+# 🛡️ AnomalyLens-AI
 
 > **An Autonomous, Event-Driven AI Data Analyst for Serverless Anomaly Detection.**
 
-AgenticBI transitions enterprise data operations from traditional reactive dashboard monitoring to proactive, event-driven AI orchestration. Built entirely on a containerized serverless stack, it monitors incoming raw data streams unattended, uses an AI Agent to dynamically extract metrics, handles unsupervised anomaly detection, and compiles actionable intervention strategies instantly.
+![AnomalyLens AI Architecture and Pipeline Overview](docs/anomalylens-ai-overview.png)
+
+AnomalyLens-AI transitions enterprise data operations from traditional reactive dashboard monitoring to proactive, event-driven AI orchestration. Built entirely on a containerized serverless stack, it monitors incoming raw data streams unattended, uses an AI Agent to dynamically extract metrics, handles unsupervised anomaly detection, and compiles actionable intervention strategies instantly.
 
 ---
 
@@ -58,7 +57,8 @@ Standard AWS Lambda layers enforce a strict **250 MB unzipped storage limit**. H
 
 ### 1. Repository Structure
 ```text
-AgenticBI/
+AnomalyLens-AI/
+|── docs/anomalylens-ai-overview
 ├── Dockerfile              # Container building blueprint
 ├── lambda_function.py      # Main application core & AI Agent loop
 ├── app.py                  # Streamlit dashboard interface 
@@ -68,16 +68,23 @@ AgenticBI/
 
 ### 2. Manual Deployment via AWS CLI / CloudShell
 Ensure you are inside the project folder containing the files:
+
 ```bash
+
+# Set your 12-digit AWS Account ID and Region
+export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+export AWS_REGION="us-east-1"
+export REPO_NAME="lambda-matplotlib"
+
 # 1. Compile and build the container assets locally
-docker build -t lambda-matplotlib:latest .
+docker build -t ${REPO_NAME}:latest .
 
 # 2. Authenticate the local Docker engine to your remote Amazon ECR Repository
-aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin \${ACCOUNT_ID}.dkr.ecr.us-east-1.amazonaws.com
+aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
 
 # 3. Tag and push the asset image package
-docker tag lambda-matplotlib:latest \${ACCOUNT_ID}://
-docker push \${ACCOUNT_ID}://
+docker tag ${REPO_NAME}:latest ${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}about:sanitized{REPO_NAME}:latest
+docker push ${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}about:sanitized{REPO_NAME}:latest
 ```
 
 ### 3. Launching the Management Control Dashboard
@@ -107,3 +114,5 @@ When an arbitrary dataset lands in `input/sales_data.csv`, the pipeline automati
   ]
 }
 ```
+### Sample Visual Output (`sales_data.png`)
+![Detected Sales Anomaly](sales_data.png)
